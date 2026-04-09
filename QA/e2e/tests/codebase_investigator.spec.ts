@@ -16,16 +16,19 @@ test.describe('Codebase Investigator Compliance Validation', () => {
     expect(response.status).toBe(202);
     const taskId = response.data.task_id;
 
-    // 2. Wait for traces to be processed
-    await new Promise(resolve => setTimeout(resolve, 10000));
-
-    // 3. Query Jaeger for the Code Agent's span
-    const tracesResponse = await axios.get(`${JAEGER_URL}/api/traces`, {
-        params: { 
-            service: 'code-investigator',
-            tags: `{"task_id": "${taskId}"}`
-        }
-    });
+    // 2. Wait for traces to be processed (with retry loop)
+    let tracesResponse;
+    for (let i = 0; i < 5; i++) {
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        tracesResponse = await axios.get(`${JAEGER_URL}/api/traces`, {
+            params: { 
+                service: 'code-investigator',
+                tags: `{"task_id": "${taskId}"}`
+            }
+        });
+        if (tracesResponse.data.data.length > 0) break;
+        console.log(`Retry ${i+1}: Trace not found for task ${taskId}`);
+    }
 
     expect(tracesResponse.status).toBe(200);
     expect(tracesResponse.data.data.length).toBeGreaterThan(0);
@@ -54,6 +57,23 @@ test.describe('Codebase Investigator Compliance Validation', () => {
     const summary = findTag('investigation.summary');
     expect(summary).toBeDefined();
     expect(summary.value.length).toBeGreaterThan(0);
+
+    // v1.0 Specific Validations
+    const locationsCount = findTag('investigation.relevant_locations_count');
+    expect(locationsCount).toBeDefined();
+    expect(locationsCount.value).toBeGreaterThan(0);
+
+    const fixStepsCount = findTag('investigation.fix_plan_steps_count');
+    expect(fixStepsCount).toBeDefined();
+    expect(fixStepsCount.value).toBeGreaterThan(0);
+
+    const hasTrace = findTag('investigation.has_exploration_trace');
+    expect(hasTrace).toBeDefined();
+    expect(hasTrace.value).toBe(true);
+
+    const reasoning = findTag('investigation.first_location.reasoning');
+    expect(reasoning).toBeDefined();
+    expect(reasoning.value.length).toBeGreaterThan(0);
 
     // 5. Check if RabbitMQ routing key for triage results exists in traces
     // This verifies the messaging pattern from architectural specification

@@ -227,3 +227,4 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 services/code_investigator/__pycache__/
+.env

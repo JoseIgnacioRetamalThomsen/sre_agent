@@ -120,8 +120,12 @@ services:
   code-investigator:
     build: ./services/code_investigator
     container_name: code-investigator
+    volumes:
+      - ./services/code_investigator:/app
     environment:
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_TEMPERATURE=${GROQ_TEMPERATURE:-0.0}
     depends_on:
       - rabbitmq
       - otel-collector
