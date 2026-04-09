@@ -100,16 +100,26 @@ services:
       - rabbitmq
       - otel-collector
 
-  mock-jira-agent:
-    image: python:3.9-slim
-    container_name: mock-jira-agent
-    command: >
-      bash -c "pip install aio-pika opentelemetry-api opentelemetry-sdk opentelemetry-exporter-otlp pydantic && python main.py"
-    working_dir: /app
-    volumes:
-      - ./services/mock_jira_agent:/app
+  jira-agent-service:
+    container_name: jira-agent-service
+    build:
+      context: ./services
+      dockerfile: jira_agent_service/Dockerfile
     environment:
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      - rabbitmq
+      - otel-collector
+
+  jira_agent_webhook:
+    build:
+      context: ./services
+      dockerfile: jira_agent_webhook/Dockerfile
+    container_name: jira_agent_webhook
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+    ports:
+      - "8000:8000"
     depends_on:
       - rabbitmq
       - otel-collector

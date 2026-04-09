@@ -1,0 +1,10 @@
+jira
+pika
+fastapi
+uvicorn
+requests
+aio-pika
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-exporter-otlp
+pydantic
