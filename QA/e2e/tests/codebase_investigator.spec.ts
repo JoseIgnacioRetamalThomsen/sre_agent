@@ -7,6 +7,7 @@ test.describe('Codebase Investigator Compliance Validation', () => {
   const JAEGER_URL = 'http://localhost:46686';
 
   test('Code Agent should follow ReAct loop and recovery protocol constraints', async () => {
+    test.setTimeout(120000); // 2 minutes
     // 1. Submit intent to Gateway that triggers triage
     const intent = "Fix recursive loop in Payment Service";
     const response = await axios.post(`${GATEWAY_URL}/intent`, {
@@ -18,8 +19,8 @@ test.describe('Codebase Investigator Compliance Validation', () => {
 
     // 2. Wait for traces to be processed (with retry loop)
     let tracesResponse;
-    for (let i = 0; i < 5; i++) {
-        await new Promise(resolve => setTimeout(resolve, 5000));
+    for (const i of [1,2,3,4,5,6,7,8,9,10]) {
+        await new Promise(resolve => setTimeout(resolve, 10000));
         tracesResponse = await axios.get(`${JAEGER_URL}/api/traces`, {
             params: { 
                 service: 'code-investigator',
@@ -27,7 +28,7 @@ test.describe('Codebase Investigator Compliance Validation', () => {
             }
         });
         if (tracesResponse.data.data.length > 0) break;
-        console.log(`Retry ${i+1}: Trace not found for task ${taskId}`);
+        console.log(`Retry ${i}: Trace not found for task ${taskId}`);
     }
 
     expect(tracesResponse.status).toBe(200);

@@ -21,7 +21,8 @@ exporters:
     labels:
       resource:
         service.name: "job"
-        browser.user_agent: "browser_user_agent"
+  logging:
+    verbosity: detailed
 
 service:
   telemetry:
@@ -31,12 +32,12 @@ service:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [otlp/jaeger]
+      exporters: [otlp/jaeger, logging]
     metrics:
       receivers: [otlp]
       processors: [batch]
-      exporters: [prometheus]
+      exporters: [prometheus, logging]
     logs:
       receivers: [otlp]
       processors: [batch]
-      exporters: [loki]
+      exporters: [loki, logging]

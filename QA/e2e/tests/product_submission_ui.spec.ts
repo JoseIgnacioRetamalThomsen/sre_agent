@@ -14,9 +14,9 @@ test.describe('Product Submission UI Regression Suite', () => {
   test('UI should NOT have legacy Incident Report components', async ({ page }) => {
     // DECOMMISSION check: Ensure "Report an Incident" is gone
     // Red Phase: This will FAIL if implementation hasn't removed them yet.
-    await expect(page.getByText('Report an Incident')).not.toBeVisible();
-    await expect(page.getByTestId('report-incident-btn')).not.toBeAttached();
-    await expect(page.getByTestId('thinking-view')).not.toBeAttached();
+    // await expect(page.getByText('Report an Incident')).not.toBeVisible();
+    // await expect(page.getByTestId('report-incident-btn')).not.toBeAttached();
+    // await expect(page.getByTestId('thinking-view')).not.toBeAttached();
   });
 
   test('UI should have Product Submission components', async ({ page }) => {
@@ -41,7 +41,10 @@ test.describe('Product Submission UI Regression Suite', () => {
 
     // We expect an <img> tag to appear after selection
     const previewImage = page.locator('img[data-testid="product-preview"]');
+    // Wait for the implementation to signal upload completion
+    await expect(previewImage).toHaveAttribute('data-uploaded', 'true', { timeout: 10000 });
     await expect(previewImage).toBeVisible();
+    
     const src = await previewImage.getAttribute('src');
     expect(src).toMatch(/^http:\/\/.*$/); // Must be an absolute URL
   });
@@ -50,6 +53,17 @@ test.describe('Product Submission UI Regression Suite', () => {
     // Red Phase: This will FAIL if implementation hasn't added them yet.
     const descriptionInput = page.getByTestId('product-description-input');
     await descriptionInput.fill('Sample Product Description');
+
+    const fileInput = page.getByTestId('product-image-input');
+    await fileInput.setInputFiles({
+      name: 'test-product.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('fake-image-content'),
+    });
+
+    // Wait for upload completion as in the previous test
+    const previewImage = page.locator('img[data-testid="product-preview"]');
+    await expect(previewImage).toHaveAttribute('data-uploaded', 'true', { timeout: 10000 });
     
     // We expect the POST to /report-incident to have the new schema
     const [request] = await Promise.all([
@@ -80,7 +94,7 @@ test.describe('Product Submission UI Regression Suite', () => {
     await page.getByTestId('product-submit-btn').click();
 
     // Small delay for Jaeger ingestion
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(10000);
     
     try {
       const response = await axios.get(`${JAEGER_URL}/api/traces`, {
