@@ -130,6 +130,22 @@
 :OTLPLogProxy rdf:type owl:Class ; rdfs:subClassOf :RestGateway .
 :CodeInvestigatorLogging rdf:type owl:Class ; rdfs:subClassOf :Log .
 
+### Product Submission Requirements
+:ProductData rdf:type owl:Class ; rdfs:subClassOf :Metadata .
+:SearchResultWrapper rdf:type owl:Class ; rdfs:subClassOf :Metadata .
+:ProductSubmissionForm rdf:type owl:Class ; rdfs:subClassOf :Vite .
+:ProductImageInput rdf:type owl:Class ; rdfs:subClassOf :Vite .
+:ProductDescriptionInput rdf:type owl:Class ; rdfs:subClassOf :Vite .
+:RealTimePreview rdf:type owl:Class ; rdfs:subClassOf :Vite .
+:ProductMetadata rdf:type owl:Class ; rdfs:subClassOf :Metadata .
+:IsPublic rdf:type owl:Class ; rdfs:subClassOf :ProductMetadata .
+:ProductStructure rdf:type owl:Class ; rdfs:subClassOf :ProductMetadata .
+
+### Product Telemetry
+:ProductInputInteraction rdf:type owl:Class ; rdfs:subClassOf :Trace .
+:ProductImagePreviewLoad rdf:type owl:Class ; rdfs:subClassOf :Trace .
+:ProductSubmissionTrace rdf:type owl:Class ; rdfs:subClassOf :Trace .
+
 ### Testing Concepts
 :TestingTool rdf:type owl:Class .
 :Playwright rdf:type owl:Class ; rdfs:subClassOf :TestingTool .
