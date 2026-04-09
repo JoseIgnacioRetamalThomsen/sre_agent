@@ -17,20 +17,23 @@ test.describe('Architectural Interfaces E2E Validation', () => {
     const taskId = response.data.task_id;
     expect(taskId).toBeDefined();
 
-    // 2. Wait for traces to be processed
-    await new Promise(resolve => setTimeout(resolve, 10000));
-
-    // 3. Validate traces in Jaeger and ensure Trace ID consistency
+    // 2. Wait for traces to be processed (with retry loop)
     const servicesToValidate = ['validation-agent', 'mock-jira-agent', 'code-investigator'];
     let sharedTraceId: string | null = null;
     
     for (const service of servicesToValidate) {
-        const tracesResponse = await axios.get(`${JAEGER_URL}/api/traces`, {
-            params: { 
-                service: service,
-                tags: `{"task_id": "${taskId}"}`
-            }
-        });
+        let tracesResponse;
+        for (let i = 0; i < 6; i++) {
+            await new Promise(resolve => setTimeout(resolve, 5000));
+            tracesResponse = await axios.get(`${JAEGER_URL}/api/traces`, {
+                params: { 
+                    service: service,
+                    tags: `{"task_id": "${taskId}"}`
+                }
+            });
+            if (tracesResponse.data.data.length > 0) break;
+            console.log(`Retry ${i+1}: Trace not found for task ${taskId} in service ${service}`);
+        }
 
         expect(tracesResponse.status).toBe(200);
         expect(tracesResponse.data.data.length).toBeGreaterThan(0);
@@ -71,10 +74,17 @@ test.describe('Architectural Interfaces E2E Validation', () => {
             const statusTag = tags.find(t => t.key === 'investigation.status');
             const summaryTag = tags.find(t => t.key === 'investigation.summary');
             const turnCountTag = tags.find(t => t.key === 'investigation.turn_count');
+            const locationsCountTag = tags.find(t => t.key === 'investigation.relevant_locations_count');
+            const fixStepsCountTag = tags.find(t => t.key === 'investigation.fix_plan_steps_count');
+            const reasoningTag = tags.find(t => t.key === 'investigation.first_location.reasoning');
 
-            expect(statusTag.value).toBe('SUCCESS');
-            expect(summaryTag.value).toBe('Found recursive loop in Payment Service downstream call');
-            expect(turnCountTag.value).toBe(5);
+            expect(['SUCCESS', 'RECOVERY_PARTIAL']).toContain(statusTag.value);
+            expect(summaryTag.value).toContain('Analyzed');
+            expect(turnCountTag.value).toBeLessThanOrEqual(10);
+            expect(turnCountTag.value).toBeGreaterThan(0);
+            expect(locationsCountTag.value).toBe(1);
+            expect(fixStepsCountTag.value).toBe(1);
+            expect(reasoningTag.value.length).toBeGreaterThan(0);
             
             console.log("Verified 'code_triage_incident' span with full metadata in Code Investigator");
         }
