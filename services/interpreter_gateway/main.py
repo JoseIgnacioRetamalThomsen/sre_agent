@@ -105,10 +105,6 @@ async def submit_intent(request_body: IntentRequest, request: Request, backgroun
 # OTLP Proxy Implementation
 COLLECTOR_URL = os.getenv("OTEL_COLLECTOR_URL", "http://otel-collector:4318")
 
-import logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-
 async def forward_telemetry(payload: dict, path: str, request: Request):
     user_agent = request.headers.get("user-agent", "unknown")
     client_ip = request.client.host if request.client else "unknown"
