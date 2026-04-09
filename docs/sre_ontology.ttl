@@ -32,9 +32,19 @@
 :IrrelevantPath rdf:type owl:Class ; rdfs:subClassOf :Metadata .
 :RelevantLocation rdf:type owl:Class ; rdfs:subClassOf :Metadata .
 :ProposedFixPlan rdf:type owl:Class ; rdfs:subClassOf :Metadata .
+:ExplorationTrace rdf:type owl:Class ; rdfs:subClassOf :Metadata .
+:InvestigatorState rdf:type owl:Class ; rdfs:subClassOf :Metadata .
+:TurnLimit rdf:type owl:Class ; rdfs:subClassOf :Metadata .
 :ReActLoop rdf:type owl:Class ; rdfs:subClassOf :Service .
+:AgentNode rdf:type owl:Class ; rdfs:subClassOf :Service .
+:ToolNode rdf:type owl:Class ; rdfs:subClassOf :Service .
 :ReflectionNode rdf:type owl:Class ; rdfs:subClassOf :Service .
+:PlanningNode rdf:type owl:Class ; rdfs:subClassOf :Service .
+:RecoveryNode rdf:type owl:Class ; rdfs:subClassOf :Service .
 :RecoveryProtocol rdf:type owl:Class ; rdfs:subClassOf :Service .
+:ChatGroq rdf:type owl:Class ; rdfs:subClassOf :Service .
+:Llama3_1_8B rdf:type owl:Class ; rdfs:subClassOf :Metadata .
+:Qwen rdf:type owl:Class ; rdfs:subClassOf :Metadata .
 
 ### Domain Ports (Architectural Interfaces)
 :DomainPort rdf:type owl:Class .

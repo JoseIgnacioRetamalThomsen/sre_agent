@@ -92,6 +92,10 @@
     :title "Codebase Investigator ReAct Loop Validation" ;
     :description "Playwright test validating the 10-turn limit and state schema compliance." .
 
+:test_code_investigator_v1_compliance rdf:type :E2ETestSuite ;
+    :title "Codebase Investigator v1.0 Compliance Validation" ;
+    :description "Playwright test validating reporting schema (FixPlan, Trace, Reasoning) and state Reducers." .
+
 ### User Story 13: Integrated Validation Agent with Vite UI and Async Processing
 :us13 rdf:type :UserStory ;
     :title "Validation Agent Frontend and Message Node Scaffolding" ;
@@ -117,3 +121,12 @@
 :test_code_investigator_logging_e2e rdf:type :E2ETestSuite ;
     :title "Code Investigator Logging Validation" ;
     :description "Playwright test validating that the Code Investigator emits thorough OTel logs during its ReAct loop which are ingested into Loki." .
+
+### User Story 15: Groq LLM and LangGraph Integration
+:us15 rdf:type :UserStory ;
+    :title "Groq LLM and LangGraph Integration" ;
+    :description "As an SRE, I want the Codebase Investigator to use the actual Groq llama-3.1-8b-instant model and LangGraph framework to conduct its research, replacing the simulated ReAct loop with real AI reasoning." .
+
+:test_code_investigator_groq_integration rdf:type :E2ETestSuite ;
+    :title "Groq Integration and Model Metadata Validation" ;
+    :description "Playwright test asserting that the investigator correctly uses ChatGroq and reports model metadata (temperature, etc.) in OTel spans." .

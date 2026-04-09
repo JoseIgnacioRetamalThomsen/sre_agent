@@ -85,5 +85,38 @@ class TestCodeAgentInstrumentation(unittest.TestCase):
         from services.code_investigator.main import logger
         self.assertIsNotNone(logger)
 
+class TestCodeAgentv1Compliance(unittest.IsolatedAsyncioTestCase):
+
+    @patch('services.code_investigator.main.graph.ainvoke', new_callable=AsyncMock)
+    async def test_run_investigator_logic_v1_compliance(self, mock_graph_invoke):
+        """
+        Validates that run_investigator_logic produces a report matching 
+        v1.0 specification and sets the correct OTel span attributes.
+        """
+        from services.code_investigator.main import run_investigator_logic, CodebaseInvestigationReport
+        
+        mock_graph_invoke.return_value = {
+            "turn_count": 2,
+            "status": "SUCCESS"
+        }
+        
+        mock_span = MagicMock()
+        intent = "Fix payment loop"
+        task_id = "task-v1-001"
+        
+        report = await run_investigator_logic(intent, task_id, mock_span)
+        
+        # Validate Pydantic Model
+        self.assertIsInstance(report, CodebaseInvestigationReport)
+        self.assertEqual(report.status, "SUCCESS")
+        
+        # Validate OTel Span Attributes
+        mock_span.set_attribute.assert_any_call("investigation.turn_count", 2)
+        mock_span.set_attribute.assert_any_call("investigation.status", "SUCCESS")
+        mock_span.set_attribute.assert_any_call("investigation.relevant_locations_count", len(report.relevant_locations))
+        mock_span.set_attribute.assert_any_call("investigation.fix_plan_steps_count", len(report.proposed_fix_plan))
+        mock_span.set_attribute.assert_any_call("investigation.has_exploration_trace", True)
+        mock_span.set_attribute.assert_any_call("investigation.first_location.reasoning", report.relevant_locations[0]["reasoning"])
+
 if __name__ == '__main__':
     unittest.main()
