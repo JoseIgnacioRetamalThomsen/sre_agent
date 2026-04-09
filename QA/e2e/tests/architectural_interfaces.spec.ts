@@ -7,6 +7,7 @@ test.describe('Architectural Interfaces E2E Validation', () => {
   const JAEGER_URL = 'http://localhost:46686';
 
   test('User intent should flow from Interpreter Gateway to Validation Agent', async () => {
+    test.setTimeout(120000); // 2 minutes
     // 1. Submit intent to Gateway
     const intent = "Check SLO compliance for Payment Service";
     const response = await axios.post(`${GATEWAY_URL}/intent`, {
@@ -23,8 +24,8 @@ test.describe('Architectural Interfaces E2E Validation', () => {
     
     for (const service of servicesToValidate) {
         let tracesResponse;
-        for (let i = 0; i < 6; i++) {
-            await new Promise(resolve => setTimeout(resolve, 5000));
+        for (let i = 0; i < 12; i++) {
+            await new Promise(resolve => setTimeout(resolve, 10000));
             tracesResponse = await axios.get(`${JAEGER_URL}/api/traces`, {
                 params: { 
                     service: service,

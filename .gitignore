@@ -7,8 +7,6 @@ QA/e2e/playwright-report/
 services/interpreter_gateway/__pycache__/
 QA/e2e/failure-screenshot.png
 services/ui_vite/node_modules/
-<<<<<<< HEAD
-=======
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -228,3 +226,4 @@ __marimo__/
 .streamlit/secrets.toml
 services/code_investigator/__pycache__/
 .env
+training_issues/

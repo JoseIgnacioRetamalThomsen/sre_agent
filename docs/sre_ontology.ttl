@@ -130,9 +130,36 @@
 :OTLPLogProxy rdf:type owl:Class ; rdfs:subClassOf :RestGateway .
 :CodeInvestigatorLogging rdf:type owl:Class ; rdfs:subClassOf :Log .
 
+### Product Submission Requirements
+:ProductData rdf:type owl:Class ; rdfs:subClassOf :Metadata .
+:SearchResultWrapper rdf:type owl:Class ; rdfs:subClassOf :Metadata .
+:ProductSubmissionForm rdf:type owl:Class ; rdfs:subClassOf :Vite .
+:ProductImageInput rdf:type owl:Class ; rdfs:subClassOf :Vite .
+:ProductDescriptionInput rdf:type owl:Class ; rdfs:subClassOf :Vite .
+:RealTimePreview rdf:type owl:Class ; rdfs:subClassOf :Vite .
+:ProductMetadata rdf:type owl:Class ; rdfs:subClassOf :Metadata .
+:IsPublic rdf:type owl:Class ; rdfs:subClassOf :ProductMetadata .
+:ProductStructure rdf:type owl:Class ; rdfs:subClassOf :ProductMetadata .
+
+### Product Telemetry
+:ProductInputInteraction rdf:type owl:Class ; rdfs:subClassOf :Trace .
+:ProductImagePreviewLoad rdf:type owl:Class ; rdfs:subClassOf :Trace .
+:ProductSubmissionTrace rdf:type owl:Class ; rdfs:subClassOf :Trace .
+
+### Architectural Risks & Fixes
+:ArchitecturalRisk rdf:type owl:Class ; rdfs:subClassOf :Metadata .
+:TraceFragmentation rdf:type owl:Class ; rdfs:subClassOf :ArchitecturalRisk .
+:ContextLoss rdf:type owl:Class ; rdfs:subClassOf :ArchitecturalRisk .
+:BackgroundTaskPropagation rdf:type owl:Class ; rdfs:subClassOf :ContextPropagation .
+:SimpleSpanProcessorMode rdf:type owl:Class ; rdfs:subClassOf :OpenTelemetry .
+:SimpleLogRecordProcessorMode rdf:type owl:Class ; rdfs:subClassOf :OpenTelemetry .
+
 ### Testing Concepts
 :TestingTool rdf:type owl:Class .
 :Playwright rdf:type owl:Class ; rdfs:subClassOf :TestingTool .
+:Cypress rdf:type owl:Class ; rdfs:subClassOf :TestingTool .
 :TestSuite rdf:type owl:Class .
 :E2ETestSuite rdf:type owl:Class ; rdfs:subClassOf :TestSuite .
+:UnitTestSuite rdf:type owl:Class ; rdfs:subClassOf :TestSuite .
 :RegressionSuite rdf:type owl:Class ; rdfs:subClassOf :TestSuite .
+:Fixture rdf:type owl:Class ; rdfs:subClassOf :Metadata .

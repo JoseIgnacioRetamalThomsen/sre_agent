@@ -21,7 +21,7 @@ test.describe('Validation Agent & UI Scaffolding Regression Suite', () => {
     const htmlCheck = await page.locator('#html-check').isVisible();
     console.log('HTML Check (#html-check) Visible:', htmlCheck);
 
-    const btn = page.locator('button');
+    const btn = page.getByTestId('report-incident-btn');
     try {
       await btn.waitFor({ state: 'attached', timeout: 10000 });
       console.log('Button Attached');
@@ -56,10 +56,15 @@ test.describe('Validation Agent & UI Scaffolding Regression Suite', () => {
     expect(headers['traceparent']).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/);
   });
 
-  test('Trace should show end-to-end visibility from UI to Validation Agent', async () => {
+  test('Trace should show end-to-end visibility from UI to Validation Agent', async ({ page }) => {
     // Verify that a trace starting from 'ui-vite' reaches 'validation-agent'
     // This is a complex check that requires actual spans to be produced.
     // In the Red Phase, we'll check if a trace with both services exists.
+    await page.getByTestId('report-incident-btn').click();
+
+    // Give some time for traces to reach Jaeger
+    await page.waitForTimeout(10000);
+
     const response = await axios.get(`${JAEGER_URL}/api/traces`, {
       params: { service: 'ui-vite' }
     });
@@ -67,14 +72,30 @@ test.describe('Validation Agent & UI Scaffolding Regression Suite', () => {
     expect(response.status).toBe(200);
     const traces = response.data.data;
     if (traces.length > 0) {
-      const trace = traces[0];
-      const serviceNames = new Set(trace.spans.map((s: any) => {
-        const process = trace.processes[s.processID];
-        return process.serviceName;
-      }));
-      expect(serviceNames).toContain('ui-vite');
-      expect(serviceNames).toContain('interpreter-gateway');
-      expect(serviceNames).toContain('validation-agent');
+      let foundCompleteTrace = false;
+      let lastServiceNames = new Set();
+
+      for (const trace of traces) {
+        const serviceNames = new Set(trace.spans.map((s: any) => {
+          const process = trace.processes[s.processID];
+          return process.serviceName;
+        }));
+        lastServiceNames = serviceNames;
+        if (serviceNames.has('ui-vite') && 
+            serviceNames.has('interpreter-gateway') && 
+            serviceNames.has('validation-agent')) {
+          foundCompleteTrace = true;
+          break;
+        }
+      }
+      
+      if (!foundCompleteTrace) {
+          console.log('Available services in traces:', Array.from(lastServiceNames));
+          // If we didn't find a complete one, the expectation will fail with more detail
+          expect(Array.from(lastServiceNames)).toContain('interpreter-gateway');
+          expect(Array.from(lastServiceNames)).toContain('validation-agent');
+      }
+      expect(foundCompleteTrace).toBe(true);
     } else {
       throw new Error('No traces found for ui-vite in Jaeger.');
     }

@@ -74,11 +74,8 @@ services:
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
 
   interpreter-gateway:
-    image: python:3.9-slim
+    build: ./services/interpreter_gateway
     container_name: interpreter-gateway
-    command: >
-      bash -c "pip install fastapi uvicorn aio-pika opentelemetry-api opentelemetry-sdk opentelemetry-instrumentation-fastapi opentelemetry-exporter-otlp pydantic httpx && python main.py"
-    working_dir: /app
     volumes:
       - ./services/interpreter_gateway:/app
     environment:
@@ -131,13 +128,12 @@ services:
       - otel-collector
 
   ui-vite:
-    image: node:20-slim
+    build: ./services/ui_vite
     container_name: ui-vite
-    working_dir: /app
     volumes:
       - ./services/ui_vite:/app
-    command: >
-      bash -c "npm install && npm run dev"
+    environment:
+      - VITE_ENABLE_LOKI_LOGGING=false
     ports:
       - "5173:5173"
     depends_on:

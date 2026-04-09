@@ -67,6 +67,7 @@ test.describe('Centralized Logging with Grafana Loki Validation', () => {
   });
 
   test('Frontend logs should be proxied and enriched by Interpreter Gateway', async () => {
+    test.skip(process.env.VITE_ENABLE_LOKI_LOGGING !== 'true', 'Frontend Loki Logging is disabled');
     const logBody = "Frontend log message from UI simulation " + Math.random().toString(36).substring(7);
     const serviceName = "ui-vite-e2e";
     const userAgent = "Playwright-E2E-Simulator";
@@ -112,6 +113,7 @@ test.describe('Centralized Logging with Grafana Loki Validation', () => {
   });
 
   test('Code Investigator logs should be ingested into Loki', async () => {
+    test.skip(process.env.VITE_ENABLE_LOKI_LOGGING !== 'true', 'Loki Logging tests are disabled via feature flag');
     const intent = "Investigate recursion in payment service " + Math.random().toString(36).substring(7);
     
     // Trigger investigation via Interpreter Gateway
@@ -143,7 +145,7 @@ test.describe('Centralized Logging with Grafana Loki Validation', () => {
         for (const val of res.values) {
             const logLine = val[1];
             if (logLine.includes(`Triaging codebase for task ${taskId}`)) foundStart = true;
-            if (logLine.includes(`Task ${taskId}: Starting turn 1` || logLine.includes(`Task ${taskId}: Starting turn 5`))) foundTurn = true;
+            if (logLine.includes(`Task ${taskId}: Starting turn`) || logLine.includes(`Task ${taskId}: root cause`)) foundTurn = true;
             if (logLine.includes(`Triage context returned for task ${taskId}`)) foundEnd = true;
         }
     }

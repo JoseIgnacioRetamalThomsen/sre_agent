@@ -1,0 +1,16 @@
+{
+  "description": "Cypress Test Product",
+  "image_url": "http://example.com/cypress.png",
+  "is_public": true,
+  "structure": "standalone",
+  "expected_payload": {
+    "product": {
+      "object": {
+        "description": "Cypress Test Product",
+        "primary_image": "http://example.com/cypress.png",
+        "is_public": true,
+        "structure": "standalone"
+      }
+    }
+  }
+}

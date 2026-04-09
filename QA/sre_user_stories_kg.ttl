@@ -130,3 +130,38 @@
 :test_code_investigator_groq_integration rdf:type :E2ETestSuite ;
     :title "Groq Integration and Model Metadata Validation" ;
     :description "Playwright test asserting that the investigator correctly uses ChatGroq and reports model metadata (temperature, etc.) in OTel spans." .
+
+### User Story 16: Product Submission UI
+:us16 rdf:type :UserStory ;
+    :title "Product Submission UI" ;
+    :description "As a User, I want to use a form in the Vite UI to provide a textual description and an image for a product, with a real-time preview using absolute URLs from the backend, and ensuring all telemetry is product-specific." .
+
+:test_vite_product_submission_rendering rdf:type :E2ETestSuite ;
+    :title "Vite Product Submission Form Validation" ;
+    :description "Playwright test validating that the Vite UI contains fields for description and image with real-time preview, emits product-specific OTel spans, and correctly formats the submission using the .object property wrapper for the /report-incident endpoint." .
+
+### User Story 17: Product Submission Mapper Unit Testing with Cypress
+:us17 rdf:type :UserStory ;
+    :title "Product Submission Mapper Unit Testing with Cypress" ;
+    :description "As a Developer, I want to use Cypress for unit testing the product submission mapper with fixtures to ensure the payload schema remains compliant without integration overhead." .
+
+:test_product_submission_mapper_cypress rdf:type :UnitTestSuite ;
+    :title "Product Submission Mapper Cypress Unit Test" ;
+    :description "Cypress unit test validating the mapToProductPayload function using JSON fixtures." .
+
+### User Story 18: E2E Regression Blockers Remediation
+:us18 rdf:type :UserStory ;
+    :title "E2E Regression Blockers Remediation" ;
+    :description "As an SRE, I want to remediate trace fragmentation and investigator latency issues to ensure stable E2E observability and reliable diagnostic logs." .
+
+:fix_trace_fragmentation rdf:type :ContextPropagation ;
+    :title "Remediate Trace Fragmentation" ;
+    :description "Inject and propagate trace context through FastAPI BackgroundTasks and RabbitMQ headers." .
+
+:fix_investigator_latency rdf:type :SimpleSpanProcessorMode ;
+    :title "Remediate Investigator Latency" ;
+    :description "Use SimpleSpanProcessor in Code Investigator for immediate OTel export to avoid e2e timeout." .
+
+:fix_investigator_logs rdf:type :SimpleLogRecordProcessorMode ;
+    :title "Remediate Investigator Logs" ;
+    :description "Use SimpleLogRecordProcessor and force_flush in Code Investigator ReAct loop." .

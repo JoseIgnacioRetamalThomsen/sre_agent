@@ -17,9 +17,9 @@ test.describe('Observability Unit 1: Collector -> Prometheus Connectivity', () =
   });
 
   test('OTel Collector should be exporting its own process metrics', async () => {
-    // otelcol_process_memory_rss_bytes is a standard metric
+    // otelcol_process_memory_rss is a standard metric in this version
     const response = await axios.get(PROMETHEUS_QUERY_URL, {
-      params: { query: 'otelcol_process_memory_rss_bytes' }
+      params: { query: 'otelcol_process_memory_rss' }
     });
     expect(response.status).toBe(200);
     expect(response.data.data.result.length).toBeGreaterThan(0);
