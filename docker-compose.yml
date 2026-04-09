@@ -140,6 +140,16 @@ services:
       - otel-collector
       - interpreter-gateway
 
+  django-oscar-sandbox:
+    image: fundacionlosmimos/django-oscar-sandbox:latest
+    container_name: django-oscar-sandbox
+    ports:
+      - "8080:8080"
+    environment:
+      - ALLOWED_HOSTS=*
+      - DEBUG=True
+    tty: true
+
 volumes:
   prometheus_data:
   grafana_data:
